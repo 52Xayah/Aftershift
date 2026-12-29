@@ -1,0 +1,17 @@
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+.idea/
+*.sln
+*.slnx
+*.VC.db
+*.user
+*.wasm
+*.exe
+*.obj
+__pycache__/
+Build/
+.DS_Store

@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Aftershift · Sunset Run</title>
+<style>
+*{box-sizing:border-box;touch-action:none;user-select:none}
+body{background:#090816;color:#b5acc5;margin:0;display:grid;place-content:center;height:100dvh;font:700 13px system-ui}
+canvas{width:min(100vw,177.77dvh);display:block}
+footer{position:fixed;bottom:4px;right:10px}
+button{background:#16132eac;border:1px solid #75658d;border-radius:6px;padding:6px 12px;color:white;font:inherit}
+nav{display:none}
+@media(pointer:coarse){nav{display:flex;position:fixed;bottom:0;left:0;right:0;justify-content:space-around}nav button{padding:16px 5vw}footer{top:0;bottom:auto}}
+</style>
+<canvas width="1280" height="720" aria-label="Aftershift. Press Enter to start. A and D steer, S brakes, space boosts, P pauses, R restarts."></canvas>
+<nav><button data-k="1">◀</button><button data-k="2">▶</button><button data-k="4">BRAKE</button><button data-k="8">BOOST</button></nav>
+<footer><button id="pause">P ‖</button> <button id="sound">M ♫</button> <button id="full">F ⛶</button></footer>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d',{alpha:false});
+const colors=new Map();
+function color(c){if(!colors.has(c))colors.set(c,'#'+c.toString(16).padStart(6,'0'));return colors.get(c)}
+const decoder=new TextDecoder();
+let engine,keys=0,pulse=0,mode=0,muted=false,audio,osc,gain,cells=0,hits=0;
+function polygon(x,y,a,b,c,d,e,f,col){
+ ctx.fillStyle=color(col);
+ if(y===b&&a===c&&d===f&&e===x){ctx.fillRect(x,y,a-x,d-y);return}
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.closePath();ctx.fill();
+}
+function caption(x,y,size,p,col,anchor){
+ const mem=new Uint8Array(engine.memory.buffer);let q=p;while(mem[q])q++;
+ ctx.fillStyle=color(col);ctx.textAlign=['left','center','right'][anchor];ctx.textBaseline='middle';
+ ctx.font=(size>=44?'italic 1000 ':'bold ')+size+'px Arial, sans-serif';
+ ctx.fillText(decoder.decode(mem.subarray(p,q)),x,y);
+}
+function initAudio(){
+ if(audio||muted)return;
+ audio=new AudioContext();osc=audio.createOscillator();gain=audio.createGain();
+ osc.type='triangle';gain.gain.value=0;osc.connect(gain).connect(audio.destination);osc.start();
+}
+function cue(freq,to){
+ const t=audio.currentTime,o=audio.createOscillator(),v=audio.createGain();
+ o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(to,t+.2);
+ v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.26);
+ o.connect(v).connect(audio.destination);o.start();o.stop(t+.3);
+}
+function tick(dt){
+ const before=mode;
+ mode=engine.frame(dt,keys|pulse);pulse=0;
+ if(audio){
+  gain.gain.setTargetAtTime(!muted&&mode===1?.055:0,audio.currentTime,.05);
+  osc.frequency.setTargetAtTime(36+engine.info(0)*1.3,audio.currentTime,.05);
+  if(!muted){
+   if(engine.info(1)>cells)cue(520,1400);
+   if(engine.info(2)>hits)cue(150,26);
+   if(before!==mode&&mode===3)cue(440,1760);
+  }
+  cells=engine.info(1);hits=engine.info(2);
+ }
+}
+const bindings={ArrowLeft:1,KeyA:1,ArrowRight:2,KeyD:2,ArrowDown:4,KeyS:4,Space:8,Enter:16,KeyP:32,KeyR:64};
+function mute(){muted=!muted;sound.textContent=muted?'M ×':'M ♫';if(!muted)initAudio()}
+function fullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+window.onkeydown=e=>{
+ if(e.repeat)return;
+ if(e.code==='KeyM')return mute();
+ if(e.code==='KeyF')return fullscreen();
+ if(bindings[e.code]){e.preventDefault();initAudio();keys|=bindings[e.code];pulse|=bindings[e.code]}
+};
+window.onkeyup=e=>keys&=~(bindings[e.code]||0);
+window.onblur=()=>{keys=0;pulse=mode===1?32:0};
+canvas.onpointerdown=()=>{initAudio();pulse|=mode===2?32:16};
+document.querySelector('#pause').onclick=()=>pulse|=32;
+sound.onclick=mute;full.onclick=fullscreen;
+for(const b of document.querySelectorAll('[data-k]')){
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys|=+b.dataset.k};
+ b.onlostpointercapture=()=>keys&=~b.dataset.k;
+}
+let last=0;
+function loop(now){tick((now-last)/1000);last=now;requestAnimationFrame(loop)}
+WebAssembly.instantiate(Uint8Array.from(atob('@WASM@'),c=>c.charCodeAt(0)),{env:{polygon,caption}})
+.then(({instance})=>{engine=instance.exports;requestAnimationFrame(loop)});
+</script></html>

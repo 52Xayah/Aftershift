@@ -1,0 +1,7 @@
+{
+ "FileVersion": 3,
+ "EngineAssociation": "5.7",
+ "Category": "Games",
+ "Description": "Aftershift - Sunset Run",
+ "Modules": [ { "Name": "Aftershift", "Type": "Runtime", "LoadingPhase": "Default" } ]
+}
