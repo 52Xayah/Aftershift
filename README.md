@@ -30,7 +30,13 @@ Race 4.2 km before the 78-second clock runs out. The car accelerates automatical
 
 **Unreal Engine** — The project targets UE 5.7 on Windows with the Visual Studio C++ toolchain and Windows SDK. Right-click `Aftershift.uproject`, generate Visual Studio project files, then build **Development Editor / Win64**. Open the project, press Play and click inside the viewport before pressing Enter.
 
-**Verification** — The core was compiled with MSVC and the browser build exercised in Edge. The Unreal host is pending editor compilation and play testing. Screenshots and the clip above are from the browser build.
+Alternatively, run `.\Run-Unreal.ps1` in PowerShell to build the editor target and play in a standalone game window. Add `-Editor` to open the editor instead. Supply `-EngineRoot "D:\EpicGames\UE_5.7"` for a custom install. The editor build also requires the .NET Framework SDK. This test machine used the 4.8.1 Developer Pack.
+
+## Unreal Engine capture
+
+![Aftershift running in Unreal Engine 5.7.4 on Windows](docs/ue57.png)
+
+The UE 5.7.4 Development Editor target built on Windows with MSVC and Windows SDK 10.0.26100.0. In UnrealEditor game mode, Enter started the race, collisions registered and P opened the pause panel. The image above was captured with Unreal's F9 screenshot command. The title screen and GIF at the top are from the separate browser build tested in Edge.
 
 ## Tests
 
@@ -47,4 +53,4 @@ The [test driver](tests/race.cpp) checks pause and resume, boost consumption, re
 
 《Aftershift》是一款复古伪 3D 公路计时赛。按 Enter 发车，A / D 转向，S 刹车，按住空格消耗氮气。收集青色菱形补能，避开红白路障。P 暂停，R 重开。
 
-仓库包含 UE5 C++ 工程和可离线打开的网页试玩版。两端共用比赛逻辑和画面绘制代码，网页端单独提供音效与触控。当前已验证 MSVC 核心测试和 Edge 网页版，UE 编辑器编译与运行待验证。
+仓库包含 UE5 C++ 工程和可离线打开的网页试玩版。两端共用比赛逻辑和画面绘制代码，网页端单独提供音效与触控。已在 Windows 上用 UE 5.7.4 编译并启动游戏，验证了发车、碰撞和暂停。上方 UE 实机截图来自游戏窗口，页面开头的动图来自 Edge 网页版。

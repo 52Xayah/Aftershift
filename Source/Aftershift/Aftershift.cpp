@@ -1,6 +1,7 @@
 #include "Aftershift.h"
 #include "Engine/Canvas.h"
 #include "Engine/Engine.h"
+#include "CanvasItem.h"
 #include "Engine/Font.h"
 #include "GameFramework/PlayerController.h"
 #include "InputCoreTypes.h"
@@ -22,7 +23,9 @@ void AAftershiftHUD::Tick(float DeltaSeconds)
     Super::Tick(DeltaSeconds);
     if (!PlayerOwner)
         return;
-    const auto Down = [this](const FKey &Key) { return PlayerOwner->IsInputKeyDown(Key); };
+    const auto Down = [this](const FKey &Key) {
+        return PlayerOwner->IsInputKeyDown(Key) || PlayerOwner->WasInputKeyJustPressed(Key);
+    };
     int Mask = 0;
     if (Down(EKeys::A) || Down(EKeys::Left))
         Mask |= Shift::Left;
@@ -32,7 +35,7 @@ void AAftershiftHUD::Tick(float DeltaSeconds)
         Mask |= Shift::Brake;
     if (Down(EKeys::SpaceBar))
         Mask |= Shift::Turbo;
-    if (Down(EKeys::Enter))
+    if (Down(EKeys::Enter) || Down(EKeys::LeftMouseButton))
         Mask |= Shift::Start;
     if (Down(EKeys::P))
         Mask |= Shift::Pause;
@@ -81,14 +84,17 @@ struct FTrackPainter
     void word(float X, float Y, float Size, const char *Text, unsigned Tint, int Anchor)
     {
         Flush();
-        UFont *Font = GEngine->GetLargeFont();
-        FString Line(UTF8_TO_TCHAR(Text));
-        FVector2D Extent = Surface->K2_TextSize(Font, Line, FVector2D(1, 1));
-        float Zoom = Scale * Size / FMath::Max(1.f, float(Extent.Y));
-        FVector2D Pos = Point(X, Y) - FVector2D(Extent.X * Anchor * .5, Extent.Y * .5) * Zoom;
-        Surface->K2_DrawText(Font, Line, Pos, FVector2D(Zoom, Zoom), FromRgb(Tint), 0.f,
-                             FLinearColor::Transparent, FVector2D::ZeroVector, false, false, false,
-                             FLinearColor::Black);
+        struct FLabel : FCanvasTextItem
+        {
+            using FCanvasTextItem::FCanvasTextItem;
+            using FCanvasTextItem::GetTextSize;
+        };
+        const FSlateFontInfo Font(GEngine->GetLargeFont(), FMath::Max(1.f, Size * Scale * .74f),
+            Size >= 44 ? TEXT("BoldItalic") : TEXT("Bold"));
+        FLabel Item(Point(X, Y), FText::FromString(UTF8_TO_TCHAR(Text)), Font, FromRgb(Tint));
+        const FVector2D Extent = Item.GetTextSize(1.f);
+        Item.Position -= FVector2D(Extent.X * Anchor * .5, Extent.Y * .5);
+        Surface->DrawItem(Item);
     }
 };
 } // namespace
