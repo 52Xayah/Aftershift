@@ -11,3 +11,5 @@ jobs:
         run: |
           g++ -std=c++17 -Wall -Wextra -Werror tests/race.cpp -o /tmp/aftershift-tests
           /tmp/aftershift-tests
+          g++ -std=c++17 -Wall -Wextra -Werror tests/view.cpp -o /tmp/aftershift-view
+          /tmp/aftershift-view

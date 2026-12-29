@@ -60,18 +60,18 @@ template <class Painter> struct View
             float t = i / 103.f;
             Color c =
                 t < .48f ? mix(0x181438, 0x923977, t / .48f) : mix(0x923977, 0xff9856, (t - .48f) / .52f);
-            box(0, i * 3, 1280, 4, c);
+            box(0, i * 3.f, 1280, 4, c);
         }
         for (unsigned i = 1; i < 120; i++)
         {
             auto h = hash32(i);
-            box(wrap(h % 1280 - pan * .2f, 1280), (h >> 12) % 148, 1 + i % 3, 1 + i % 2, 0xfaa1ae);
+            box(wrap(h % 1280 - pan * .2f, 1280), float((h >> 12) % 148), 1.f + i % 3, 1.f + i % 2, 0xfaa1ae);
         }
         for (int i = -112; i < 112; i += 2)
         {
             float w = SHIFT_SQRT(float(12544 - i * i));
             if (i < 0 || i % 16 < 13 - i / 15)
-                box(sun - w, 179 + i, w * 2, 2.3f, mix(0xfff6ac, 0xff475a, (i + 112) / 224.f));
+                box(sun - w, 179.f + i, w * 2, 2.3f, mix(0xfff6ac, 0xff475a, (i + 112) / 224.f));
         }
         for (int j = 0; j < 2; j++)
         {
@@ -86,7 +86,7 @@ template <class Painter> struct View
         {
             unsigned seed = hash32(i + 75);
             float x = i * 27.f - pan * 2.2f;
-            float h = 19 + seed % 70;
+            float h = 19.f + seed % 70;
             if (i % 9 == 0)
                 h += 54;
             float y = 311 - h;
@@ -208,7 +208,7 @@ template <class Painter> struct View
         panel(103, 51, 64, 86, 0x252046);
         panel(98, 48, 88, 58, 0x683866);
         for (int i = 0; i < 4; i++)
-            panel(85 - i * 6, 61 + i * 4, 83 - i * 6, 64 + i * 4, Dark);
+            panel(85.f - i * 6, 61.f + i * 4, 83.f - i * 6, 64.f + i * 4, Dark);
         panel(64, 106, 20, 101, 0xbf1855);
         panel(63, 110, 54, 110, 0xff755e);
         panel(54, 111, 26, 106, 0x310f30);
@@ -255,7 +255,7 @@ template <class Painter> struct View
             box(385, 45, 510, 6, 0x553557);
             box(385, 45, 510 * g.distance / 4200, 6, Ice);
             for (int i = 0; i <= 3; i++)
-                box(384 + 170 * i, 41, 3, 14, White);
+                box(384 + 170.f * i, 41, 3, 14, White);
             label(640, 81, 18,
                   g.stage == 0   ? "01   /   COAST"
                   : g.stage == 1 ? "02   /   RIDGE"
@@ -269,7 +269,7 @@ template <class Painter> struct View
             label(48, 688, 16, "KM / H", Ice);
             label(1230, 632, 20, g.boosting ? "BOOST ACTIVE" : "SPACE   /   BOOST", Ice, 2);
             for (int i = 0; i < 20; i++)
-                box(914 + i * 16, 657, 13, 18, i * 5 < g.energy ? Ice : 0x51345d);
+                box(914.f + i * 16, 657, 13, 18, i * 5 < g.energy ? Ice : 0x51345d);
             if (g.flash > 0)
                 label(640, 414, 32, "IMPACT", Pink, 1);
             else if (g.pickup > 0)
@@ -280,7 +280,7 @@ template <class Painter> struct View
                 for (unsigned i = 0; i < 30; i++)
                 {
                     auto h = hash32(i);
-                    float x = (i % 2 ? 1 : -1) * (310 + h % 420),
+                    float x = (i % 2 ? 1 : -1) * (310.f + h % 420),
                           y = wrap((h >> 9) % 720 + g.clock * 930, 720);
                     beam(640 + x, y, 640 + x * 1.13f, y + (y - 310) * .13f, 1, Ice);
                 }
